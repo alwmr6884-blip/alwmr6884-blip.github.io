@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>محاكي ومولد محادثات تيك توك | TikTok DM Generator</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cairo for Arabic UI & Inter for authentic TikTok DM typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- html2canvas for direct PNG export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: #f3f4f6;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Authentic TikTok DM Font & Layout (LTR inside phone screen to match screenshot accurately) */
+    .tiktok-screen {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      direction: ltr;
+      background-color: #ffffff;
+      color: #161823;
+      user-select: none;
+    }
+
+    /* Custom Scrollbar for Chat Area */
+    .tiktok-chat-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+    .tiktok-chat-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .tiktok-chat-scroll::-webkit-scrollbar-thumb {
+      background: rgba(0, 0, 0, 0.12);
+      border-radius: 10px;
+    }
+
+    /* TikTok "You" Bubble Gradient (Blue-Purple matching reference image) */
+    .tiktok-you-bubble {
+      background: linear-gradient(180deg, #5691F5 0%, #8354E8 100%);
+      color: #ffffff;
+      border-radius: 18px;
+      word-break: break-word;
+    }
+
+    /* TikTok "Her" Bubble Gray */
+    .tiktok-her-bubble {
+      background-color: #F1F1F2;
+      color: #161823;
+      border-radius: 18px;
+      word-break: break-word;
+    }
+
+    /* Waving hand animation on hover */
+    @keyframes wave {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(14deg); }
+      75% { transform: rotate(-10deg); }
+    }
+    .wave-hand:hover {
+      animation: wave 0.6s ease-in-out infinite;
+    }
+
+    /* Hide scrollbars in screenshot mode */
+    .screenshot-mode .tiktok-chat-scroll::-webkit-scrollbar {
+      display: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col text-gray-800">
+
+  <!-- Top Navbar (Hidden in Fullscreen Screenshot Mode) -->
+  <header id="appHeader" class="bg-white border-b border-gray-200 sticky top-0 z-30 px-4 py-3 shadow-sm">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-black text-white flex items-center justify-center font-bold text-lg shadow">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-bold text-base sm:text-lg text-gray-900 leading-tight">صانع محادثات تيك توك</h1>
+          <p class="text-xs text-gray-500">صمم شات واقعي (You & Her) بالوقت والصور</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="toggleFullscreenMode(true)" class="flex items-center gap-1.5 bg-gray-900 hover:bg-black text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl transition shadow-sm active:scale-95">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
+          <span>معاينة كاملة / تصوير</span>
+        </button>
+        <button onclick="downloadChatImage()" id="downloadBtn" class="flex items-center gap-1.5 bg-gradient-to-r from-blue-600 to-purple-600 hover:opacity-95 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl transition shadow-sm active:scale-95">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          <span>حفظ كصورة</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Notification Banner (Replaces alert()) -->
+  <div id="toastBanner" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-gray-900 text-white text-sm font-medium px-4 py-2.5 rounded-full shadow-lg transition-all duration-300">
+    تم التنفيذ بنجاح!
+  </div>
+
+  <!-- Exit Fullscreen Floating Button (Visible only in Fullscreen Mode) -->
+  <button id="exitFullscreenBtn" onclick="toggleFullscreenMode(false)" class="hidden fixed top-4 right-4 z-50 bg-black/75 hover:bg-black text-white text-xs font-bold px-3.5 py-2 rounded-full shadow-lg backdrop-blur-md flex items-center gap-1.5 transition">
+    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+    <span>رجوع للتعديل</span>
+  </button>
+
+  <!-- Main Workspace -->
+  <main id="mainWorkspace" class="flex-1 max-w-6xl w-full mx-auto p-3 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+    <!-- RIGHT COLUMN (in RTL): Editor & Control Panel -->
+    <section id="editorPanel" class="lg:col-span-7 space-y-4 order-2 lg:order-1">
+
+      <!-- 1. Profile Settings Card -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-gray-200/80">
+        <div class="flex items-center justify-between mb-3.5">
+          <h2 class="font-bold text-gray-900 text-base flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-purple-100 text-purple-600 flex items-center justify-center text-xs font-extrabold">1</span>
+            بيانات الشخص (Her)
+          </h2>
+          <button onclick="resetAvatarToBlack()" class="text-xs text-gray-500 hover:text-gray-800 underline">إرجاع الصورة السوداء</button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <!-- Name -->
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">اسم الحساب (عشوائي أو إيموجي)</label>
+            <input type="text" id="inputName" value="🌍❤️" oninput="updateProfile()" placeholder="مثال: 🌍❤️ أو سارة"
+              class="w-full px-3.5 py-2 rounded-xl border border-gray-300 focus:border-purple-500 focus:ring-2 focus:ring-purple-200 outline-none text-sm transition" />
+          </div>
+
+          <!-- Profile Picture Upload -->
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">صورة البروفايل</label>
+            <label class="flex items-center justify-center gap-2 w-full px-3.5 py-2 rounded-xl border border-dashed border-gray-300 hover:border-purple-500 bg-gray-50 hover:bg-purple-50/40 cursor-pointer text-xs font-semibold text-gray-700 transition">
+              <svg class="w-4 h-4 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+              <span>اختر صورة من جهازك</span>
+              <input type="file" id="inputAvatarFile" accept="image/*" onchange="handleAvatarUpload(event)" class="hidden" />
+            </label>
+          </div>
+
+          <!-- Active Status -->
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">حالة النشاط تحت الاسم</label>
+            <input type="text" id="inputStatus" value="Active now" oninput="updateProfile()" placeholder="Active now"
+              class="w-full px-3.5 py-2 rounded-xl border border-gray-300 focus:border-purple-500 focus:ring-2 focus:ring-purple-200 outline-none text-sm transition" dir="ltr" />
+          </div>
+
+          <!-- Followers Text -->
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">عدد المتابعين (أعلى الشات)</label>
+            <input type="text" id="inputStats" value="438 following · 79 followers" oninput="updateProfile()" placeholder="438 following · 79 followers"
+              class="w-full px-3.5 py-2 rounded-xl border border-gray-300 focus:border-purple-500 focus:ring-2 focus:ring-purple-200 outline-none text-sm transition" dir="ltr" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Add Message / Timestamp / Media Card -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-gray-200/80">
+        <h2 class="font-bold text-gray-900 text-base flex items-center gap-2 mb-3.5">
+          <span class="w-6 h-6 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center text-xs font-extrabold">2</span>
+          إضافة رسالة أو توقيت للمحادثة
+        </h2>
+
+        <!-- Sender Selector (You vs Her vs System) -->
+        <div class="mb-3.5">
+          <label class="block text-xs font-semibold text-gray-600 mb-1.5">مين اللي بيبعت دلوقتي؟</label>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" id="roleHerBtn" onclick="setSenderRole('her')"
+              class="py-2.5 px-3 rounded-xl border-2 border-gray-200 bg-gray-50 text-gray-700 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition">
+              <span class="w-2.5 h-2.5 rounded-full bg-gray-400"></span>
+              <span>الطرف الآخر (Her)</span>
+            </button>
+            <button type="button" id="roleYouBtn" onclick="setSenderRole('you')"
+              class="py-2.5 px-3 rounded-xl border-2 border-purple-600 bg-purple-50 text-purple-700 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition">
+              <span class="w-2.5 h-2.5 rounded-full bg-gradient-to-r from-blue-500 to-purple-600"></span>
+              <span>أنا (You)</span>
+            </button>
+            <button type="button" id="roleTimeBtn" onclick="setSenderRole('system')"
+              class="py-2.5 px-3 rounded-xl border-2 border-gray-200 bg-gray-50 text-gray-700 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition">
+              <span>🕒 توقيت / إشعار</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Dynamic Input Area based on Role -->
+        <div id="messageInputContainer" class="space-y-3">
+          <!-- Text Message Input -->
+          <div id="chatComposerFields" class="space-y-3">
+            <div class="flex gap-2">
+              <input type="text" id="msgTextInput" placeholder="اكتب الرسالة هنا... (مثال: ممكن نتعرف / لا مش ممكن)"
+                onkeydown="if(event.key==='Enter') addTextMessage()"
+                class="flex-1 px-3.5 py-2.5 rounded-xl border border-gray-300 focus:border-purple-500 focus:ring-2 focus:ring-purple-200 outline-none text-sm" />
+              <button onclick="addTextMessage()" class="bg-purple-600 hover:bg-purple-700 text-white font-bold px-5 py-2.5 rounded-xl text-sm transition shadow-sm active:scale-95">
+                إرسال
+              </button>
+            </div>
+
+            <!-- Quick Stickers & Media Buttons -->
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <span class="text-xs text-gray-500 font-semibold ml-1">إضافات سريعة:</span>
+              
+              <button type="button" onclick="addSticker('wave')" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-xs font-bold text-amber-900 flex items-center gap-1 transition">
+                <span>👋</span>
+                <span>استيكر تلويح</span>
+              </button>
+
+              <button type="button" onclick="addSticker('wave-hi')" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-xs font-bold text-amber-900 flex items-center gap-1 transition">
+                <span>👋 Hi</span>
+                <span>تلويح مع Hi</span>
+              </button>
+
+              <label class="px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-xs font-bold text-blue-800 flex items-center gap-1 cursor-pointer transition">
+                <span>🖼️</span>
+                <span>إرسال صورة / ميم</span>
+                <input type="file" accept="image/*" onchange="handleChatImageUpload(event)" class="hidden" />
+              </label>
+
+              <button type="button" onclick="addRepostCard()" class="px-3 py-1.5 rounded-xl bg-gray-100 hover:bg-gray-200 border border-gray-200 text-xs font-bold text-gray-700 flex items-center gap-1 transition">
+                <span>🔁</span>
+                <span>بطاقة Repost</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Timestamp & System Notice Fields -->
+          <div id="systemComposerFields" class="hidden space-y-3 bg-gray-50 p-3 rounded-xl border border-gray-200">
+            <div>
+              <label class="block text-xs font-semibold text-gray-600 mb-1">نص التوقيت أو الإشعار</label>
+              <div class="flex gap-2">
+                <input type="text" id="systemTextInput" placeholder="مثال: Yesterday 9:58 pm أو Today 4:55 pm" dir="ltr"
+                  onkeydown="if(event.key==='Enter') addSystemMessage()"
+                  class="flex-1 px-3.5 py-2 rounded-xl border border-gray-300 bg-white focus:border-purple-500 outline-none text-sm" />
+                <button onclick="addSystemMessage()" class="bg-gray-900 hover:bg-black text-white font-bold px-4 py-2 rounded-xl text-xs sm:text-sm transition">
+                  إضافة
+                </button>
+              </div>
+            </div>
+            <!-- Quick Timestamp Presets -->
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="quickAddSystem('Yesterday 9:58 pm', 'timestamp')" class="text-xs bg-white border border-gray-300 hover:bg-gray-100 px-2.5 py-1 rounded-lg text-gray-700">Yesterday 9:58 pm</button>
+              <button type="button" onclick="quickAddSystem('Today 1:57 pm', 'timestamp')" class="text-xs bg-white border border-gray-300 hover:bg-gray-100 px-2.5 py-1 rounded-lg text-gray-700">Today 1:57 pm</button>
+              <button type="button" onclick="quickAddSystem('Today 4:55 pm', 'timestamp')" class="text-xs bg-white border border-gray-300 hover:bg-gray-100 px-2.5 py-1 rounded-lg text-gray-700">Today 4:55 pm</button>
+              <button type="button" onclick="quickAddSystem('Fahd Adel liked a post that you shared', 'notice')" class="text-xs bg-white border border-gray-300 hover:bg-gray-100 px-2.5 py-1 rounded-lg text-gray-700">إشعار إعجاب بمنشور</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Block Footer & Chat Controls Card -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-gray-200/80 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <input type="checkbox" id="toggleBlocked" checked onchange="renderChat()" class="w-4 h-4 accent-purple-600 rounded cursor-pointer" />
+            <label for="toggleBlocked" class="text-sm font-bold text-gray-800 cursor-pointer">
+              إظهار شريط الحظر أسفل المحادثة <span class="text-xs font-normal text-gray-500">(You blocked this account)</span>
+            </label>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button onclick="loadSampleChat()" class="text-xs font-bold text-blue-600 hover:bg-blue-50 px-3 py-1.5 rounded-lg border border-blue-200 transition">
+              استعادة المثال الأصلي
+            </button>
+            <button onclick="clearAllMessages()" class="text-xs font-bold text-red-600 hover:bg-red-50 px-3 py-1.5 rounded-lg border border-red-200 transition">
+              مسح الكل
+            </button>
+          </div>
+        </div>
+
+        <!-- Manage Existing Messages List -->
+        <div>
+          <h3 class="text-xs font-bold text-gray-500 mb-2">ترتيب وحذف عناصر المحادثة الحالية:</h3>
+          <div id="messagesManageList" class="max-h-56 overflow-y-auto space-y-1.5 pr-1">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- LEFT COLUMN (in RTL): Authentic TikTok DM Live Phone Preview -->
+    <section id="previewSection" class="lg:col-span-5 flex flex-col items-center justify-center order-1 lg:order-2 w-full">
+      
+      <!-- Phone Frame Container -->
+      <div id="phoneCaptureArea" class="tiktok-screen w-full max-w-[390px] bg-white shadow-2xl border border-gray-200 rounded-[28px] overflow-hidden flex flex-col relative" style="height: 760px;">
+        
+        <!-- Top TikTok DM Header -->
+        <div class="flex items-center justify-between px-3.5 py-2.5 border-b border-gray-100 bg-white z-10 shrink-0">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <!-- Back Chevron -->
+            <button type="button" class="text-gray-900 p-1 -ml-1">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+              </svg>
+            </button>
+
+            <!-- Small Avatar with Active Green Dot -->
+            <div class="relative shrink-0">
+              <div id="headerAvatar" class="w-9 h-9 rounded-full bg-black overflow-hidden flex items-center justify-center"></div>
+              <span class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-[#25D366] border-2 border-white rounded-full"></span>
+            </div>
+
+            <!-- Name & Active Now -->
+            <div class="min-w-0 leading-tight">
+              <div id="headerName" class="font-bold text-[15px] text-[#161823] truncate">🌍❤️</div>
+              <div id="headerStatus" class="text-[11px] text-gray-400 font-medium truncate">Active now</div>
+            </div>
+          </div>
+
+          <!-- Right Action Icons (Call & Three Dots) -->
+          <div class="flex items-center gap-3.5 text-gray-800 shrink-0">
+            <!-- Phone / Call icon matching reference -->
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
+            </svg>
+            <!-- Three Dots -->
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+              <circle cx="5" cy="12" r="1.7" />
+              <circle cx="12" cy="12" r="1.7" />
+              <circle cx="19" cy="12" r="1.7" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Scrollable Chat Body -->
+        <div id="chatScrollBody" class="tiktok-chat-scroll flex-1 overflow-y-auto px-3.5 py-4 space-y-2.5 bg-white">
+          
+          <!-- Profile Intro Block at Top of Chat -->
+          <div class="flex flex-col items-center text-center pt-2 pb-4">
+            <div id="centerAvatar" class="w-20 h-20 rounded-full bg-black overflow-hidden mb-2.5 flex items-center justify-center shadow-xs"></div>
+            <div id="centerName" class="font-bold text-[16px] text-[#161823]">🌍❤️</div>
+            <div id="centerStats" class="text-[12px] text-gray-500 mt-0.5">438 following · 79 followers</div>
+          </div>
+
+          <!-- Dynamic Messages Stream -->
+          <div id="chatMessagesStream" class="space-y-2 pb-2">
+            <!-- Rendered by JS -->
+          </div>
+
+        </div>
+
+        <!-- Bottom Footer: Either Blocked Account Banner OR Active Message Input -->
+        <div id="chatBottomFooter" class="shrink-0 bg-white">
+          <!-- Rendered dynamically -->
+        </div>
+
+      </div>
+
+      <p id="previewHintText" class="text-xs text-gray-500 mt-3 text-center">
+        نصيحة: اضغط على <strong class="text-gray-700">"معاينة كاملة / تصوير"</strong> في الأعلى لأخذ لقطة شاشة نظيفة من موبايلك.
+      </p>
+    </section>
+
+  </main>
+
+  <script>
+    // Application State
+    let currentRole = 'you'; // 'you' | 'her' | 'system'
+    let profileData = {
+      name: '🌍❤️',
+      status: 'Active now',
+      stats: '438 following · 79 followers',
+      avatarUrl: '' // Empty means solid black circle just like the screenshot
+    };
+
+    // Initial Sample Messages matching the user's reference screenshot
+    let messages = [];
+
+    function getDefaultSampleMessages() {
+      return [
+        { id: 'm1', type: 'timestamp', text: 'Yesterday 9:58 pm' },
+        { id: 'm2', type: 'sticker', sender: 'her', variant: 'wave' },
+        { id: 'm3', type: 'timestamp', text: 'Yesterday 10:12 pm' },
+        { id: 'm4', type: 'notice', text: 'Fahd Adel liked a post that you shared' },
+        { id: 'm5', type: 'timestamp', text: 'Today 1:57 pm' },
+        { id: 'm6', type: 'sticker', sender: 'you', variant: 'wave-hi' },
+        { id: 'm7', type: 'repost', sender: 'you' },
+        { id: 'm8', type: 'text', sender: 'her', text: 'ممكن نتعرف' },
+        { id: 'm9', type: 'timestamp', text: 'Today 4:55 pm' },
+        {
+          id: 'm10',
+          type: 'image',
+          sender: 'you',
+          imageUrl: createMemePlaceholderDataUrl()
+        },
+        { id: 'm11', type: 'text', sender: 'you', text: 'لا مش ممكن' },
+        { id: 'm12', type: 'text', sender: 'you', text: 'انطري ابلكاش' }
+      ];
+    }
+
+    // Create a clean SVG-based meme card fallback matching the sample chat without external broken links
+    function createMemePlaceholderDataUrl() {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
+        <defs>
+          <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#8d6e63"/>
+            <stop offset="100%" stop-color="#4e342e"/>
+          </linearGradient>
+        </defs>
+        <rect width="240" height="240" fill="url(#bg)"/>
+        <text x="120" y="105" font-size="74" text-anchor="middle">🐹</text>
+        <rect x="78" y="42" width="84" height="26" rx="13" fill="#ffffff" opacity="0.92"/>
+        <text x="120" y="212" font-family="Cairo, Arial, sans-serif" font-weight="bold" font-size="28" fill="#ffffff" stroke="#000000" stroke-width="4" paint-order="stroke" text-anchor="middle">هذا لا يجوز</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    // Show toast notification
+    function showToast(msg) {
+      const toast = document.getElementById('toastBanner');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2400);
+    }
+
+    // Update Profile Settings
+    function updateProfile() {
+      profileData.name = document.getElementById('inputName').value.trim() || 'User';
+      profileData.status = document.getElementById('inputStatus').value.trim();
+      profileData.stats = document.getElementById('inputStats').value.trim();
+
+      document.getElementById('headerName').textContent = profileData.name;
+      document.getElementById('centerName').textContent = profileData.name;
+      document.getElementById('headerStatus').textContent = profileData.status;
+      document.getElementById('centerStats').textContent = profileData.stats;
+
+      renderAvatars();
+      renderChat();
+    }
+
+    function renderAvatars() {
+      const headerAv = document.getElementById('headerAvatar');
+      const centerAv = document.getElementById('centerAvatar');
+
+      if (profileData.avatarUrl) {
+        headerAv.innerHTML = `<img src="${profileData.avatarUrl}" alt="avatar" class="w-full h-full object-cover" />`;
+        centerAv.innerHTML = `<img src="${profileData.avatarUrl}" alt="avatar" class="w-full h-full object-cover" />`;
+      } else {
+        headerAv.innerHTML = '';
+        centerAv.innerHTML = '';
+      }
+    }
+
+    function handleAvatarUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        profileData.avatarUrl = evt.target.result;
+        renderAvatars();
+        renderChat();
+        showToast('تم تحديث صورة البروفايل');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetAvatarToBlack() {
+      profileData.avatarUrl = '';
+      document.getElementById('inputAvatarFile').value = '';
+      renderAvatars();
+      renderChat();
+      showToast('تم إرجاع الصورة الافتراضية');
+    }
+
+    // Switch Sender Role
+    function setSenderRole(role) {
+      currentRole = role;
+      const herBtn = document.getElementById('roleHerBtn');
+      const youBtn = document.getElementById('roleYouBtn');
+      const timeBtn = document.getElementById('roleTimeBtn');
+
+      const inactiveClass = 'py-2.5 px-3 rounded-xl border-2 border-gray-200 bg-gray-50 text-gray-700 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition';
+      const activeClass = 'py-2.5 px-3 rounded-xl border-2 border-purple-600 bg-purple-50 text-purple-700 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition';
+
+      herBtn.className = role === 'her' ? activeClass : inactiveClass;
+      youBtn.className = role === 'you' ? activeClass : inactiveClass;
+      timeBtn.className = role === 'system' ? activeClass : inactiveClass;
+
+      const chatFields = document.getElementById('chatComposerFields');
+      const sysFields = document.getElementById('systemComposerFields');
+
+      if (role === 'system') {
+        chatFields.classList.add('hidden');
+        sysFields.classList.remove('hidden');
+      } else {
+        chatFields.classList.remove('hidden');
+        sysFields.classList.add('hidden');
+      }
+    }
+
+    // Add Text Message
+    function addTextMessage() {
+      const input = document.getElementById('msgTextInput');
+      const text = input.value.trim();
+      if (!text) return;
+
+      messages.push({
+        id: 'msg_' + Date.now(),
+        type: 'text',
+        sender: currentRole === 'her' ? 'her' : 'you',
+        text: text
+      });
+
+      input.value = '';
+      renderChat();
+      scrollToBottom();
+    }
+
+    // Add Sticker
+    function addSticker(variant) {
+      messages.push({
+        id: 'msg_' + Date.now(),
+        type: 'sticker',
+        sender: currentRole === 'her' ? 'her' : 'you',
+        variant: variant
+      });
+      renderChat();
+      scrollToBottom();
+    }
+
+    // Add Repost Card
+    function addRepostCard() {
+      messages.push({
+        id: 'msg_' + Date.now(),
+        type: 'repost',
+        sender: currentRole === 'her' ? 'her' : 'you'
+      });
+      renderChat();
+      scrollToBottom();
+    }
+
+    // Upload Image/Meme into Chat
+    function handleChatImageUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        messages.push({
+          id: 'msg_' + Date.now(),
+          type: 'image',
+          sender: currentRole === 'her' ? 'her' : 'you',
+          imageUrl: evt.target.result
+        });
+        e.target.value = '';
+        renderChat();
+        scrollToBottom();
+        showToast('تمت إضافة الصورة للمحادثة');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // Add Timestamp or System Notice
+    function addSystemMessage() {
+      const input = document.getElementById('systemTextInput');
+      const text = input.value.trim();
+      if (!text) return;
+
+      messages.push({
+        id: 'msg_' + Date.now(),
+        type: 'timestamp',
+        text: text
+      });
+
+      input.value = '';
+      renderChat();
+      scrollToBottom();
+    }
+
+    function quickAddSystem(text, type) {
+      messages.push({
+        id: 'msg_' + Date.now(),
+        type: type,
+        text: text
+      });
+      renderChat();
+      scrollToBottom();
+    }
+
+    // Delete or Reorder Message
+    function deleteMessage(index) {
+      messages.splice(index, 1);
+      renderChat();
+    }
+
+    function moveMessage(index, direction) {
+      const target = index + direction;
+      if (target < 0 || target >= messages.length) return;
+      const temp = messages[index];
+      messages[index] = messages[target];
+      messages[target] = temp;
+      renderChat();
+    }
+
+    function clearAllMessages() {
+      messages = [];
+      renderChat();
+      showToast('تم مسح المحادثة بالكامل');
+    }
+
+    function loadSampleChat() {
+      messages = getDefaultSampleMessages();
+      renderChat();
+      showToast('تمت استعادة المحادثة التجريبية');
+    }
+
+    function scrollToBottom() {
+      const body = document.getElementById('chatScrollBody');
+      setTimeout(() => {
+        body.scrollTop = body.scrollHeight;
+      }, 40);
+    }
+
+    // Escape HTML to prevent injection
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    // Render Waving Hand Graphic (TikTok Style)
+    function renderWavingHandSVG(withHi) {
+      return `
+        <div class="relative inline-flex items-center justify-center wave-hand select-none py-1">
+          <span class="text-[64px] leading-none drop-shadow-xs">👋</span>
+          ${withHi ? `<span class="absolute -top-0.5 -right-2 font-extrabold text-[15px] text-[#F5B400] tracking-tight">Hi</span>` : ''}
+        </div>
+      `;
+    }
+
+    // Render Small Avatar for "Her" Messages
+    function getSmallHerAvatarHtml(showAvatar) {
+      if (!showAvatar) {
+        return `<div class="w-7 h-7 shrink-0"></div>`;
+      }
+      if (profileData.avatarUrl) {
+        return `<div class="w-7 h-7 rounded-full overflow-hidden shrink-0 bg-black self-end mb-0.5">
+                  <img src="${profileData.avatarUrl}" class="w-full h-full object-cover" />
+                </div>`;
+      }
+      return `<div class="w-7 h-7 rounded-full bg-black shrink-0 self-end mb-0.5"></div>`;
+    }
+
+    // Main Render Function
+    function renderChat() {
+      const stream = document.getElementById('chatMessagesStream');
+      const manageList = document.getElementById('messagesManageList');
+      const isBlocked = document.getElementById('toggleBlocked').checked;
+      const footer = document.getElementById('chatBottomFooter');
+
+      let html = '';
+      let manageHtml = '';
+
+      messages.forEach((msg, idx) => {
+        const nextMsg = messages[idx + 1];
+        // Show "Her" avatar on the last consecutive message from "her" (just like TikTok DM)
+        const showHerAvatar = msg.sender === 'her' && (!nextMsg || nextMsg.sender !== 'her');
+
+        // 1. Render inside Phone Screen
+        if (msg.type === 'timestamp') {
+          html += `
+            <div class="text-center py-1.5">
+              <span class="text-[11px] text-gray-400 font-normal">${escapeHtml(msg.text)}</span>
+            </div>
+          `;
+        } else if (msg.type === 'notice') {
+          html += `
+            <div class="text-center py-1 px-4">
+              <span class="text-[11px] text-gray-400 leading-snug block">${escapeHtml(msg.text)}</span>
+            </div>
+          `;
+        } else if (msg.sender === 'her') {
+          // Left aligned ("Her")
+          let contentHtml = '';
+          if (msg.type === 'text') {
+            contentHtml = `<div class="tiktok-her-bubble px-3.5 py-2 text-[14px] leading-[1.35] max-w-[235px]" dir="auto">${escapeHtml(msg.text)}</div>`;
+          } else if (msg.type === 'sticker') {
+            contentHtml = renderWavingHandSVG(msg.variant === 'wave-hi');
+          } else if (msg.type === 'image') {
+            contentHtml = `<div class="rounded-2xl overflow-hidden max-w-[175px] border border-gray-100 shadow-xs">
+                             <img src="${msg.imageUrl}" class="w-full h-auto block object-cover" />
+                           </div>`;
+          } else if (msg.type === 'repost') {
+            contentHtml = renderRepostHtml(msg.sender);
+          }
+
+          html += `
+            <div class="flex items-end gap-2 justify-start">
+              ${getSmallHerAvatarHtml(showHerAvatar)}
+              ${contentHtml}
+            </div>
+          `;
+        } else {
+          // Right aligned ("You")
+          let contentHtml = '';
+          if (msg.type === 'text') {
+            contentHtml = `<div class="tiktok-you-bubble px-3.5 py-2 text-[14px] leading-[1.35] max-w-[235px]" dir="auto">${escapeHtml(msg.text)}</div>`;
+          } else if (msg.type === 'sticker') {
+            contentHtml = renderWavingHandSVG(msg.variant === 'wave-hi');
+          } else if (msg.type === 'image') {
+            contentHtml = `<div class="rounded-2xl overflow-hidden max-w-[175px] border border-gray-100 shadow-xs">
+                             <img src="${msg.imageUrl}" class="w-full h-auto block object-cover" />
+                           </div>`;
+          } else if (msg.type === 'repost') {
+            contentHtml = renderRepostHtml(msg.sender);
+          }
+
+          html += `
+            <div class="flex items-end justify-end">
+              ${contentHtml}
+            </div>
+          `;
+        }
+
+        // 2. Render in Editor Management List
+        const senderBadge = msg.type === 'timestamp' || msg.type === 'notice'
+          ? '<span class="px-2 py-0.5 rounded bg-gray-200 text-gray-700 text-[10px] font-bold">توقيت/إشعار</span>'
+          : msg.sender === 'you'
+            ? '<span class="px-2 py-0.5 rounded bg-purple-100 text-purple-700 text-[10px] font-bold">أنا (You)</span>'
+            : '<span class="px-2 py-0.5 rounded bg-gray-100 text-gray-800 text-[10px] font-bold">الطرف الآخر</span>';
+
+        const previewLabel = msg.type === 'text' || msg.type === 'timestamp' || msg.type === 'notice'
+          ? escapeHtml(msg.text)
+          : msg.type === 'sticker'
+            ? (msg.variant === 'wave-hi' ? 'استيكر 👋 Hi' : 'استيكر 👋')
+            : msg.type === 'image'
+              ? '🖼️ صورة / ميم'
+              : '🔁 بطاقة Repost';
+
+        manageHtml += `
+          <div class="flex items-center justify-between gap-2 bg-gray-50 hover:bg-gray-100 px-3 py-2 rounded-xl border border-gray-200/70 text-xs">
+            <div class="flex items-center gap-2 min-w-0">
+              ${senderBadge}
+              <span class="truncate text-gray-700 font-medium">${previewLabel}</span>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button onclick="moveMessage(${idx}, -1)" title="تحريك لأعلى" class="p-1 text-gray-500 hover:text-gray-900">▲</button>
+              <button onclick="moveMessage(${idx}, 1)" title="تحريك لأسفل" class="p-1 text-gray-500 hover:text-gray-900">▼</button>
+              <button onclick="deleteMessage(${idx})" title="حذف" class="p-1 text-red-500 hover:text-red-700 font-bold">✕</button>
+            </div>
+          </div>
+        `;
+      });
+
+      stream.innerHTML = html;
+      manageList.innerHTML = manageHtml || '<div class="text-xs text-gray-400 text-center py-3">لا توجد رسائل بعد. أضف رسالة من الأعلى!</div>';
+
+      // Render Bottom Footer (Blocked Banner vs Normal TikTok Input Bar)
+      if (isBlocked) {
+        footer.innerHTML = `
+          <div class="border-t border-gray-200 bg-white pt-3 text-center">
+            <div class="font-bold text-[13px] text-[#161823]">You blocked this account</div>
+            <p class="text-[11px] text-gray-500 leading-relaxed px-5 mt-1">
+              You will not be able to message <span class="text-gray-700">${escapeHtml(profileData.name)}</span> until you unblock them.
+              <span class="font-semibold text-[#161823]">Report this account</span> if you have received a suspicious message.
+            </p>
+            <div class="grid grid-cols-2 border-t border-gray-200 mt-3">
+              <button type="button" onclick="clearAllMessages()" class="py-3 text-[13px] font-semibold text-[#FE2C55] border-r border-gray-200 hover:bg-gray-50 transition">
+                Delete chat
+              </button>
+              <button type="button" onclick="document.getElementById('toggleBlocked').checked=false; renderChat();" class="py-3 text-[13px] font-semibold text-[#161823] hover:bg-gray-50 transition">
+                Unblock
+              </button>
+            </div>
+          </div>
+        `;
+      } else {
+        footer.innerHTML = `
+          <div class="border-t border-gray-100 px-3 py-2.5 flex items-center gap-2 bg-white">
+            <div class="flex-1 bg-[#F1F1F2] rounded-full px-3.5 py-2 flex items-center justify-between text-gray-400 text-[13px]">
+              <span>Send a message...</span>
+              <div class="flex items-center gap-2 text-gray-600">
+                <span>😊</span>
+                <span>🖼️</span>
+              </div>
+            </div>
+            <div class="w-8 h-8 rounded-full bg-[#FE2C55] text-white flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // Authentic Repost Mini-Card matching the reference image
+    function renderRepostHtml(sender) {
+      const miniAvatar = profileData.avatarUrl
+        ? `<img src="${profileData.avatarUrl}" class="w-3.5 h-3.5 rounded-full object-cover inline-block" />`
+        : `<span class="w-3.5 h-3.5 rounded-full bg-black inline-block"></span>`;
+
+      return `
+        <div class="flex flex-col ${sender === 'you' ? 'items-end' : 'items-start'} gap-1">
+          <div class="bg-[#F8F8F8] border border-gray-200/80 rounded-xl p-1.5 flex items-center gap-2 shadow-2xs">
+            <span class="text-[11px] text-gray-400 font-medium pl-1">[Post]</span>
+            <div class="w-8 h-10 rounded bg-gray-800 flex items-center justify-center text-white text-[10px] relative overflow-hidden">
+              <span class="opacity-80">▶</span>
+            </div>
+          </div>
+          <div class="bg-[#F1F1F2] px-2.5 py-1 rounded-full flex items-center gap-1 text-[11px] text-gray-700 font-medium">
+            ${miniAvatar}
+            <span>${escapeHtml(profileData.name)}'s repost</span>
+          </div>
+        </div>
+      `;
+    }
+
+    // Fullscreen / Clean Screenshot Mode Toggle
+    function toggleFullscreenMode(enable) {
+      const header = document.getElementById('appHeader');
+      const editor = document.getElementById('editorPanel');
+      const exitBtn = document.getElementById('exitFullscreenBtn');
+      const main = document.getElementById('mainWorkspace');
+      const previewSec = document.getElementById('previewSection');
+      const phone = document.getElementById('phoneCaptureArea');
+      const hint = document.getElementById('previewHintText');
+
+      if (enable) {
+        header.classList.add('hidden');
+        editor.classList.add('hidden');
+        hint.classList.add('hidden');
+        exitBtn.classList.remove('hidden');
+
+        main.className = 'min-h-screen w-full flex items-center justify-center bg-white sm:bg-gray-100 p-0 sm:p-4 screenshot-mode';
+        previewSec.className = 'w-full flex items-center justify-center';
+        phone.className = 'tiktok-screen w-full max-w-[420px] bg-white sm:shadow-2xl sm:rounded-[28px] overflow-hidden flex flex-col relative';
+        phone.style.height = '100dvh';
+        if (window.innerWidth >= 640) {
+          phone.style.height = '780px';
+        }
+      } else {
+        header.classList.remove('hidden');
+        editor.classList.remove('hidden');
+        hint.classList.remove('hidden');
+        exitBtn.classList.add('hidden');
+
+        main.className = 'flex-1 max-w-6xl w-full mx-auto p-3 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start';
+        previewSec.className = 'lg:col-span-5 flex flex-col items-center justify-center order-1 lg:order-2 w-full';
+        phone.className = 'tiktok-screen w-full max-w-[390px] bg-white shadow-2xl border border-gray-200 rounded-[28px] overflow-hidden flex flex-col relative';
+        phone.style.height = '760px';
+      }
+    }
+
+    // Export Chat as PNG Image using html2canvas
+    async function downloadChatImage() {
+      const btn = document.getElementById('downloadBtn');
+      const target = document.getElementById('phoneCaptureArea');
+      const originalText = btn.innerHTML;
+
+      try {
+        btn.disabled = true;
+        btn.innerHTML = '<span>جاري التجهيز...</span>';
+
+        const canvas = await html2canvas(target, {
+          scale: 2,
+          useCORS: true,
+          backgroundColor: '#ffffff'
+        });
+
+        const link = document.createElement('a');
+        link.download = `tiktok-dm-${Date.now()}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        showToast('تم تحميل صورة المحادثة بنجاح!');
+      } catch (err) {
+        console.error(err);
+        showToast('حدث خطأ أثناء حفظ الصورة، جرب وضع المعاينة الكاملة.');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalText;
+      }
+    }
+
+    // Initialize on load
+    window.addEventListener('DOMContentLoaded', () => {
+      messages = getDefaultSampleMessages();
+      updateProfile();
+      setSenderRole('you');
+    });
+  </script>
+</body>
+</html>
